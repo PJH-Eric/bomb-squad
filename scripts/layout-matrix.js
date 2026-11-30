@@ -20,6 +20,7 @@ if (!chrome) { console.log('找不到 Chrome／Edge，略過'); process.exit(0);
 const PUBLIC = path.join(__dirname, '..', 'public');
 /* [名稱, 視窗寬, 視窗高, 觸控]：寬高是「頁面可視區」，無頭 Chrome 的視窗要再加上外框（約 18×96） */
 const VIEWS = [
+  ['小手機橫', 568, 320, 'on'],
   ['iPhone SE 橫', 667, 375, 'on'], ['小 Android 橫', 740, 360, 'on'], ['iPhone 14 橫', 844, 390, 'on'], ['iPhone Pro Max 橫', 932, 430, 'on'],
   ['手機直', 504, 700, 'on'], ['iPad mini 直', 768, 1024, 'on'], ['iPad 直', 820, 1180, 'on'],
   ['iPad mini 橫', 1024, 768, 'on'], ['iPad 橫', 1180, 820, 'on'], ['iPad Pro 橫', 1366, 1024, 'on'],
@@ -68,9 +69,8 @@ function check(name, n, d) {
   const f = [];
   if (!d || d.error) return ['量測失敗 ' + (d && d.error || '沒有輸出')];
   const landscape = d.vw > d.vh, phone = Math.min(d.vw, d.vh) < 560;
-  const wallHud = phone && landscape;
-  const hudLimit = d.canvas ? d.canvas.t + (wallHud ? d.tile : -4) : 0;
-  if (d.hud && d.hud.b + (wallHud ? 2 : 0) > hudLimit) f.push('資訊欄超出手機外牆或其他裝置的獨立資訊列');
+  const hudLimit = d.canvas ? d.canvas.t - 4 : 0;
+  if (d.hud && d.hud.b > hudLimit) f.push('資訊欄蓋到棋盤');
   if (d.sw > d.vw + 1) f.push(`頁面橫向捲動 ${d.sw}>${d.vw}`);
   if (d.sh > d.vh + 1) f.push(`頁面垂直捲動 ${d.sh}>${d.vh}`);
   const cv = d.canvas;
@@ -80,6 +80,8 @@ function check(name, n, d) {
   if (!d.sideClosed) f.push('側欄沒有預設收起');
   /* 資訊欄各塊 */
   const parts = { 選單: d.toggle, 暫停: d.exit, 計時: d.timer, 延遲: d.ping, 語言: d.lang, 設定: d.gear };
+  const targets = ['選單', '暫停', '語言', '設定'];
+  for (const k of targets) if (!parts[k]) f.push(`找不到資訊欄「${k}」`);
   const names = Object.keys(parts).filter(k => parts[k]);
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (overlap(parts[names[i]], parts[names[j]], 1)) f.push(`資訊欄「${names[i]}」與「${names[j]}」重疊`);
   d.chips.forEach((c, i) => {
@@ -89,9 +91,17 @@ function check(name, n, d) {
     d.chips.forEach((o, j) => { if (j > i && overlap(c, o, 1)) f.push(`頭像 ${i + 1} 與 ${j + 1} 重疊`); });
   });
   if (d.chipsClip) f.push('頭像列被切掉（內容比容器寬）');
-  for (const k of names) { const p = parts[k]; if (p.t < d.hud.t - 1 || p.b > d.hud.b + 1 || p.b + (wallHud ? 2 : 0) > hudLimit) f.push(`資訊欄「${k}」超出資訊列或蓋到可玩格`); if (p.r > d.vw + 0.5 || p.l < -0.5) f.push(`資訊欄「${k}」超出畫面左右`); }
+  for (const k of names) {
+    const p = parts[k];
+    if (p.t < d.hud.t - 1 || p.b > d.hud.b + 1 || p.l < d.hud.l - 1 || p.r > d.hud.r + 1) f.push(`資訊欄「${k}」超出資訊列`);
+    if (targets.includes(k) && (p.w < 48 || p.h < 48)) f.push(`資訊欄「${k}」小於 48×48px`);
+  }
   /* 手機直向 */
-  if (phone && !landscape) { if (!d.rotate) f.push('手機直向沒有遮罩'); return f; }
+  if (phone && !landscape) {
+    if (!d.rotate) f.push('手機直向沒有遮罩');
+    if (d.touchShown) f.push('手機直向仍顯示觸控按鈕');
+    return f;
+  }
   if (d.rotate) f.push('不該出現轉向遮罩');
   /* 操作鈕 */
   if (!d.touchShown) { if (d.stick) f.push('不顯示觸控時搖桿仍可見'); return f; }

@@ -133,9 +133,9 @@
       this.toggle = h('button', { type: 'button', class: 'icon-btn side-toggle', 'aria-label': tr('game.openSide'), title: tr('game.sideTitle'), onClick: () => this.setSide(true) },
         h('span', { html: Art.icon('list', 22) }), this.badge);
 
-      /* 上方資訊欄：手機橫向放在外牆內，其他版面保留獨立空間（位置與大小由 layout() 依棋盤算）。左：側欄開關、選單／暫停；中：計時與玩家頭像；右：線上延遲（右上角另有全域的語言與設定鈕） */
+      /* 工具列在棋盤上方，右側保留語言與設定按鈕的位置。 */
       this.pingEl = online ? h('div', { class: 'ping', role: 'status', 'aria-label': tr('game.ping') }, '-- ms') : null;
-      this.hud = h('div', { class: 'hud' },
+      this.hud = h('header', { class: 'hud' },
         h('div', { class: 'hud-l' }, this.toggle, this.exitBtn),
         h('div', { class: 'hud-c' }, this.timerEl, this.chipsEl),
         h('div', { class: 'hud-r' }, this.pingEl));
@@ -372,17 +372,11 @@
     }
     layout() {
       if (!this.main || !this.root.isConnected) return;
-      const portrait = root.innerHeight > root.innerWidth;
+      document.body.classList.add('in-game');
       const showTouch = this.touchVisible();
-      if (this.touchEl) this.touchEl.hidden = !showTouch;
-      this.main.classList.toggle('has-touch', showTouch);
-      this.main.classList.toggle('portrait', portrait);
       this.touchEl && this.touchEl.classList.toggle('flip', this.settings.stickSide === 'right');
       /* 控制鈕大小與位置依裝置（手機／平板 × 直放／橫放）決定，見 touchlayout.js */
       const TL = root.TouchLayout;
-      const wallHud = TL.deviceClass(root.innerWidth, root.innerHeight).key === 'phone-l';
-      this.main.classList.toggle('wall-hud', wallHud);
-      this.main.style.setProperty('--hud-space', wallHud ? '0px' : '50px');
       this.main.style.setProperty('--gut', '0px'); this.main.style.setProperty('--gut-b', '0px');
       const cs = getComputedStyle(this.main);
       const pad = (a) => parseFloat(cs[a]) || 0;
@@ -396,31 +390,16 @@
       const idle = Number.isFinite(op) ? Math.max(TL.OPACITY_MIN, Math.min(TL.OPACITY_MAX, op)) : TL.OPACITY_IDLE;
       rs.setProperty('--tc-op', String(idle)); rs.setProperty('--tc-op-down', String(Math.max(idle, TL.OPACITY_DOWN)));
       this.main.style.setProperty('--gut', plan.gutter + 'px'); this.main.style.setProperty('--gut-b', plan.bottom + 'px');
-      if (this.touchEl) this.touchEl.dataset.mode = plan.mode;
+      if (this.touchEl) {
+        this.touchEl.hidden = !showTouch || plan.mode === 'rotate';
+        this.touchEl.dataset.mode = plan.mode;
+      }
       this.rotateEl.hidden = plan.mode !== 'rotate';
-      this.root.classList.toggle('rotate-block', plan.mode === 'rotate');
       this.touchPlan = plan;
       const availW = baseW - 2 * plan.gutter, availH = baseH - plan.bottom;
       if (availW < 40 || availH < 40) return;
-      const fit = this.rend.fit(availW, availH, this.view.w, this.view.h);
+      this.rend.fit(availW, availH, this.view.w, this.view.h);
       this.rend.dirty = true;
-      this.placeHud(fit.tile);
-    }
-
-    /** 手機橫向資訊欄限制在最上方外牆內；其他版面沿用獨立資訊列。 */
-    placeHud(tile) {
-      const mr = this.main.getBoundingClientRect(), br = this.board.getBoundingClientRect();
-      if (!br.width) return;
-      const wallHud = root.TouchLayout.deviceClass(root.innerWidth, root.innerHeight).key === 'phone-l';
-      /* 外牆內留出陰影空間，不讓按鈕或陰影侵入第一列可玩格。 */
-      const hh = wallHud ? Math.floor(tile) - 4 : 36;
-      const top = wallHud ? br.top + 1 : Math.round(br.top - 46);
-      const ms = this.main.style;
-      ms.setProperty('--hud-h', hh + 'px');
-      ms.setProperty('--hud-x', Math.round(br.left - mr.left) + 'px'); ms.setProperty('--hud-y', Math.round(top - mr.top) + 'px'); ms.setProperty('--hud-w', Math.round(br.width) + 'px');
-      const de = document.documentElement.style;
-      de.setProperty('--hud-h', hh + 'px'); de.setProperty('--hud-top', top + 'px'); de.setProperty('--hud-r', Math.round(root.innerWidth - br.right) + 'px');
-      document.body.classList.add('in-game');
     }
 
     /* ----- 每格畫面 ----- */
@@ -590,7 +569,7 @@
 
       this.chipsEl.textContent = '';
       for (const p of v.players) {
-        this.chipsEl.appendChild(h('span', { class: 'hud-chip' + (p.alive ? '' : ' dead') + (p.slot === this.slot ? ' me' : ''), style: { borderColor: p.slot === this.slot ? '' : 'transparent' } },
+        this.chipsEl.appendChild(h('span', { class: 'hud-chip' + (p.alive ? '' : ' dead') + (p.slot === this.slot ? ' me' : '') },
           avatar(p.animal, 24), h('span', { class: 'kills' }, String(p.kills))));
       }
       this.sumEl.textContent = '';
@@ -635,7 +614,6 @@
       root.removeEventListener('blur', this.onBlur);
       root.removeEventListener('pagehide', this.onBlur);
       document.removeEventListener('visibilitychange', this.onHidden);
-      for (const k of ['--hud-top', '--hud-r', '--hud-h']) document.documentElement.style.removeProperty(k);
       document.body.classList.remove('in-game');
       root.removeEventListener('resize', this.onResize);
       root.removeEventListener('orientationchange', this.onResize);

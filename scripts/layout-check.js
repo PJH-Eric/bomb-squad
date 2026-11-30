@@ -89,13 +89,14 @@ for (const n of [2, 8]) {
     ok(d.w === NEW[n][0] && d.h === NEW[n][1], `${name} ${n} 人：地圖 ${d.w}×${d.h}`);
     ok(d.left >= -0.5 && d.top >= -0.5 && d.right <= d.vw + 0.5 && d.bottom <= d.vh + 0.5, `${name}：地圖完整在畫面內（${Math.round(d.cw)}×${Math.round(d.ch)}／視窗 ${d.vw}×${d.vh}）`);
     ok(d.tile >= 12 && d.tile >= oldTile * 0.55, `${name}：每格 ${d.tile.toFixed(1)}px，最初的格數約 ${oldTile}px（${Math.round((d.tile / oldTile - 1) * 100)}%）`);
-    /* 資訊欄：整列在棋盤最上面那圈外牆裡（不蓋可玩格），語言與設定鈕貼著棋盤右上角，且側欄所有裝置預設收起 */
+    /* 資訊欄在棋盤上方，語言與設定鈕在資訊欄右側。 */
     ok(d.sideClosed, `${name}：側欄預設收起`);
     if (d.hud) {
-      ok(d.hud.left >= d.left - 1 && d.hud.right <= d.right + 1 && d.hud.top >= d.top - 1 && d.hud.bottom <= d.top + Math.max(d.tile, 26) + 1,
-        `${name}：資訊欄在上方外牆圈內（高 ${Math.round(d.hud.h)}px，每格 ${d.tile.toFixed(1)}px）`);
-      ok(d.gear && d.lang && d.gear.right <= d.right + 1 && d.gear.top >= d.top - 1 && d.gear.bottom <= d.top + Math.max(d.tile, 26) + 1 && d.lang.right <= d.gear.left + 1,
-        `${name}：語言鈕與設定鈕在資訊欄右側 gear=${JSON.stringify(d.gear && [Math.round(d.gear.left), Math.round(d.gear.right), Math.round(d.gear.top), Math.round(d.gear.bottom)])} lang=${JSON.stringify(d.lang && [Math.round(d.lang.left), Math.round(d.lang.right)])} board=${Math.round(d.right)},${Math.round(d.top)}`);
+      ok(d.hud.left >= 0 && d.hud.right <= d.vw && d.hud.bottom + 4 <= d.top,
+        `${name}：資訊欄在棋盤上方（高 ${Math.round(d.hud.h)}px）`);
+      ok(d.gear && d.lang && [d.gear, d.lang].every(b => b.w >= 48 && b.h >= 48 &&
+        b.top >= d.hud.top && b.bottom <= d.hud.bottom && b.right <= d.hud.right) && d.lang.right <= d.gear.left,
+        `${name}：語言鈕與設定鈕位於資訊欄右側，至少 48×48px`);
     }
     if (name === 'phone-p') {
       ok(d.rotateShown, `${name}：手機直放顯示「請橫向遊玩」遮罩`);
@@ -109,7 +110,7 @@ for (const n of [2, 8]) {
       const inView = b => b.left >= -0.5 && b.top >= -0.5 && b.right <= d.vw + 0.5 && b.bottom <= d.vh + 0.5;
       ok(inView(d.stick) && inView(d.bomb), `${name}：搖桿與炸彈鈕都在畫面內`);
       if (name === 'phone-l') {
-        ok(d.plan.mode === 'overlay' && Math.abs(d.stick.w - Math.max(120, Math.min(172, Math.round(d.vh * 0.32)))) <= 1 && Math.abs(d.bomb.w - Math.max(86, Math.min(116, Math.round(d.vh * 0.23)))) <= 1,
+        ok(d.plan.mode === 'overlay' && Math.abs(d.stick.w - Math.max(156, Math.min(172, Math.round(d.vh * 0.32)))) <= 1 && Math.abs(d.bomb.w - Math.max(86, Math.min(116, Math.round(d.vh * 0.23)))) <= 1,
           `${name}：手機橫放固定 overlay，搖桿 ${Math.round(d.stick.w)}px、炸彈鈕 ${Math.round(d.bomb.w)}px（不縮小）`);
       } else if (name === 'tablet-l') {
         ok(d.plan.mode === 'bars' && d.stick.w >= 171 && d.bomb.w >= 115, `${name}：平板橫放搖桿 ${Math.round(d.stick.w)}px、炸彈鈕 ${Math.round(d.bomb.w)}px（模式 ${d.plan.mode}）`);

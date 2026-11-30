@@ -20,12 +20,12 @@ const OLD = { small: { w: 17, h: 13 }, large: { w: 19, h: 15 } };      /* 改版
 const LAYOUTS = R.LAYOUTS;
 const SEEDS = 60;
 
-/** 各種裝置上，對局畫面留給地圖的可用空間（CSS 像素）：資訊欄在棋盤上方外牆圈裡，所以只扣 8px 邊距。手機直放改為遮罩，不在此列 */
+/** 各種裝置扣掉邊距與上方工具列後，對局畫面留給地圖的可用空間。 */
 const VIEWPORTS = [
-  { name: '手機橫放', availW: 828, availH: 374 },
-  { name: '平板直放', availW: 804, availH: 1164 },
-  { name: '平板橫放', availW: 1164, availH: 804 },
-  { name: '桌機', availW: 1424, availH: 884 }
+  { name: '手機橫放', availW: 828, availH: 304 },
+  { name: '平板直放', availW: 804, availH: 1094 },
+  { name: '平板橫放', availW: 1164, availH: 734 },
+  { name: '桌機', availW: 1424, availH: 814 }
 ];
 
 console.log('地圖尺寸');
@@ -264,12 +264,12 @@ test('Renderer.fit：畫布寬高 = 格數 × 格子像素，樣式尺寸與回�
 
 console.log('\n觸控操作版面（手機／平板 × 直放／橫放）');
 const TouchLayout = require('../public/js/touchlayout.js');
-/* vw×vh 是視窗；資訊欄在棋盤上方外牆圈裡，所以上下各只留 8px 邊距 */
+/* vw×vh 是視窗，availW／availH 已扣除棋盤邊距與工具列。 */
 const TOUCH_VIEWS = [
   { name: '手機直放', vw: 390, vh: 844 }, { name: '手機橫放', vw: 844, vh: 390 },
   { name: '小手機橫放', vw: 667, vh: 375 }, { name: '平板直放', vw: 820, vh: 1180 },
   { name: '平板橫放', vw: 1180, vh: 820 }, { name: '大平板橫放', vw: 1366, vh: 1024 }
-].map(v => Object.assign(v, { availW: v.vw - 16, availH: v.vh - 16 }));
+].map(v => Object.assign(v, { availW: v.vw - 16, availH: v.vh - (v.vw < 640 ? 122 : 86) }));
 const planFor = (v, n, touch, extra) => { const z = R.sizeFor(n); return TouchLayout.plan(Object.assign({ vw: v.vw, vh: v.vh, availW: v.availW, availH: v.availH, mapW: z.w, mapH: z.h, touch, tile: Renderer.tileCss }, extra || {})); };
 const byName = name => TOUCH_VIEWS.find(v => v.name === name);
 
