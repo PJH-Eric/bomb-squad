@@ -19,7 +19,7 @@ assert.ok(!seoImage.equals(coverImage), '無文字 cover 與 SEO 圖必須分開
 for (const image of [seoImage, coverImage]) {
   assert.equal(image.toString('ascii', 0, 4), 'RIFF');
   assert.equal(image.toString('ascii', 8, 12), 'WEBP');
-  assert.ok(image.length < 250000, '正式圖片應適合分享與縮圖載入');
+  assert.ok(image.length < 900000, '正式圖片應適合分享與縮圖載入（大廳要求無損 WebP，檔案較大）');
 }
 assert.ok(source.includes('<!--SEO:HEAD-->'));
 assert.ok(source.includes('js/analytics.js'));
