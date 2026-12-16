@@ -880,3 +880,6 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 .lobby-meta .pill { margin: 0; }
 .rotate-hint { display: none; white-space: normal; margin-bottom: 8px; }
 @media (max-width: 700px) and (orientation: portrait) { .rotate-hint:not([hidden]) { display: flex; } }
+
+/* 矮橫向：大廳左側讓出聊天鈕的位置，不壓到快速加入 */
+@media (orientation: landscape) and (max-height: 500px) { .screen[data-screen="lobby"] { padding-left: calc(84px + var(--safe-l, 0px)); } }
