@@ -564,7 +564,11 @@
         const pname = Art.playerName(p);
         if (T < 40) {
           /* 小格子（手機橫放）：長暱稱換成玩家色環與短編號，完整名字在側欄「戰況」 */
-          const r = Math.max(8, T * 0.3), ny = cy - T * 0.62 - r, nx = Math.max(r + 2, Math.min(view.w * T - r - 2, cx));
+          const r = Math.max(8, T * 0.3);
+          let ny = cy - T * 0.62 - r, nx = cx;
+          /* 上排（含上方兩個角落出生點）頭頂沒有空間，編號會被地圖上緣切掉：改放到角色身旁、朝地圖中間那一側 */
+          if (ny - r < 2) { ny = Math.max(r + 2, cy - T * 0.3); nx = cx + (cx < view.w * T / 2 ? 1 : -1) * (T * 0.5 + r); }
+          nx = Math.max(r + 2, Math.min(view.w * T - r - 2, nx));
           ctx.fillStyle = 'rgba(40,24,70,0.82)'; ctx.beginPath(); ctx.arc(nx, ny, r, 0, 7); ctx.fill();
           ctx.lineWidth = Math.max(2.5, r * 0.3); ctx.strokeStyle = color; ctx.stroke();
           ctx.font = '900 ' + Math.round(r * 1.15) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
