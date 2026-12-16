@@ -183,8 +183,8 @@
       : null;
 
     const el = U.screenBox('', h('div', { class: 'wrap' },
-      U.topbar(tr('lobby.title'), () => App.go('home'), ui.statusBox),
-      ui.countBox, unsetNote, ui.noticeBox, ui.inviteBox,
+      U.topbar(tr('lobby.title'), () => App.go('home')),
+      h('div', { class: 'lobby-meta' }, ui.statusBox, ui.countBox), unsetNote, ui.noticeBox, ui.inviteBox,
       h('div', { class: 'room-grid' },
         h('div', { style: { display: 'grid', gap: '14px' } },
           h('section', { class: 'card' }, h('h3', null, tr('lobby.me')), ui.profileBox),
@@ -231,6 +231,7 @@
     const ui = App.roomUI = {};
     ui.titleEl = h('h2', null, tr('room.title'));
     ui.codeEl = h('span', { class: 'room-meta' });
+    ui.rotateHint = h('p', { class: 'rotate-hint pill sun' }, tr('room.rotateHint'));
     ui.seatsBox = h('div', { class: 'seats' });
     ui.specBox = h('div');
     ui.actBox = h('div');
@@ -250,6 +251,7 @@
         return;
       }
       ui.titleEl.textContent = r.name;
+      ui.rotateHint.hidden = r.phase !== 'lobby';
       ui.codeEl.textContent = '';
       ui.codeEl.append(h('span', { class: 'pill gray' }, tr('room.code', { id: r.id })), ' ', h('span', { class: 'pill ' + (r.phase === 'lobby' ? 'mint' : 'pink') }, phaseText(r.phase)));
       repaint(ui.seatsBox, paintSeats);
@@ -261,6 +263,7 @@
     const el = U.screenBox('', h('div', { class: 'wrap' },
       h('div', { class: 'topbar' }, root.UI.iconBtn('back', tr('room.leaveAria'), () => App.confirmLeave()),
         h('div', { class: 'room-head' }, ui.titleEl, ui.codeEl)),
+      ui.rotateHint,
       h('div', { class: 'room-grid' },
         h('div', { style: { display: 'grid', gap: '14px' } },
           h('section', { class: 'card' }, h('h3', null, tr('room.seats')), ui.seatsBox),

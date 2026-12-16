@@ -875,3 +875,8 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
   .home .home-menu { flex: 1 1 240px; min-width: 0; width: auto; max-width: 400px; }
   .home .home-foot { flex: 0 0 100%; }
 }
+
+.lobby-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.lobby-meta .pill { margin: 0; }
+.rotate-hint { display: none; white-space: normal; margin-bottom: 8px; }
+@media (max-width: 700px) and (orientation: portrait) { .rotate-hint:not([hidden]) { display: flex; } }

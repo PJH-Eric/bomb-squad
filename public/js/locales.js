@@ -514,6 +514,7 @@
   L('room.youHost', '你是房主', 'You are the host');
   L('room.youPlayer', '你是玩家', 'You are a player');
   L('room.youSpec', '你是觀戰者', 'You are a spectator');
+  L('room.rotateHint', '手機請橫向遊玩，開始前先把螢幕轉橫。', 'On a phone, rotate to landscape before the match starts.');
   L('room.playing', '對局進行中…', 'Match in progress…');
   L('room.finishedHost', '這局結束了，準備好就再來一局。', 'The match is over. Start another round when you are ready.');
   L('room.finishedGuest', '這局結束了，等房主開下一局。', 'The match is over. Waiting for the host to start the next round.');
@@ -1099,6 +1100,7 @@
     "room.youHost": "你是房主",
     "room.youPlayer": "你是玩家",
     "room.youSpec": "你是观战者",
+    "room.rotateHint": "手机请横向游玩，开始前先把屏幕转横。",
     "room.playing": "对局进行中…",
     "room.finishedHost": "这局结束了，准备好就再来一局。",
     "room.finishedGuest": "这局结束了，等房主开下一局。",
