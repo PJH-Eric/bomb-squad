@@ -15,6 +15,7 @@
   const STICK_RATIO = 0.32, BOMB_RATIO = 0.23;     /* 橫放：直徑 = 螢幕高度 × 比例，再套上下限 */
   const MIN_STICK = 156, MAX_STICK = 172, MIN_BOMB = 86, MAX_BOMB = 116;
   const KNOB_RATIO = 0.42;                          /* 中心鈕直徑 / 搖桿直徑 */
+  const GAP_MIN = -8, GAP_MAX = 32;                  /* 使用者可調的左右邊距增減量（px），加在 EDGE 上 */
   const SCALE_MIN = 0.8, SCALE_MAX = 1.3, OPACITY_MIN = 0.2, OPACITY_MAX = 1;
   const OPACITY_IDLE = 0.45, OPACITY_DOWN = 0.8;    /* 預設透明度：平時、按住 */
 
@@ -32,6 +33,7 @@
   }
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function cleanGap(v) { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), GAP_MIN, GAP_MAX) : 0; }
   function cleanScale(v) { v = Number(v); return Number.isFinite(v) ? clamp(v, SCALE_MIN, SCALE_MAX) : 1; }
 
   /** 控制區大小（CSS 像素）；方向鍵至少 48px，三列按鍵加兩段 6px 間距，控制區至少 156px。 */
@@ -47,12 +49,12 @@
 
   /**
    * o：{ vw, vh 視窗大小；availW, availH 還沒留控制鈕位置時，給地圖的可用空間；mapW, mapH 格數；touch 是否顯示觸控鈕；
-   *      scale 控制鈕倍率（預設 1）；tile(availW, availH, w, h) 算格子大小的函式（遊戲裡傳 Renderer.tileCss）；
+   *      scale 控制鈕倍率（預設 1）；gap 左右／底部邊距增減量 px（預設 0）；tile(availW, availH, w, h) 算格子大小的函式（遊戲裡傳 Renderer.tileCss）；
    *      player 是不是玩家（觀戰者直放不擋，預設 true） }
    * 回傳：{ mode: 'none'|'rotate'|'bottom'|'bars'|'overlay', gutter 左右各留多少, bottom 底部多留多少, edge 控制鈕離邊緣, sizes, tile 最後的格子大小 }
    */
   function plan(o) {
-    const dc = deviceClass(o.vw, o.vh), s = sizes(o.vw, o.vh, o.scale), edge = EDGE[dc.key];
+    const dc = deviceClass(o.vw, o.vh), s = sizes(o.vw, o.vh, o.scale), edge = EDGE[dc.key] + cleanGap(o.gap);
     const free = o.tile(o.availW, o.availH, o.mapW, o.mapH);
     const base = { gutter: 0, bottom: 0, edge, sizes: s, tile: free };
     if (dc.key === 'phone-p' && o.player !== false) return Object.assign(base, { mode: 'rotate' });
@@ -75,7 +77,7 @@
 
   root.TouchLayout = {
     BOTTOM, GAP, EDGE, STICK_RATIO, BOMB_RATIO, MIN_STICK, MAX_STICK, MIN_BOMB, MAX_BOMB, KNOB_RATIO,
-    SCALE_MIN, SCALE_MAX, OPACITY_MIN, OPACITY_MAX, OPACITY_IDLE, OPACITY_DOWN, cleanScale, deviceClass, sizes, plan
+    GAP_MIN, GAP_MAX, cleanGap, SCALE_MIN, SCALE_MAX, OPACITY_MIN, OPACITY_MAX, OPACITY_IDLE, OPACITY_DOWN, cleanScale, deviceClass, sizes, plan
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TouchLayout;
 })(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this));

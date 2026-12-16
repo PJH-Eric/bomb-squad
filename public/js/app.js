@@ -82,11 +82,12 @@
         h('p', { class: 'hero-sub' }, tr('home.sub')),
         h('div', { class: 'hero-cast' }, cast.slice(0, 4), h('img', { class: 'hero-bomb', alt: '', src: Art.svgUrl(Art.bombSVG()) }), cast.slice(4))),
       h('nav', { class: 'home-menu', 'aria-label': tr('home.menu') },
-        btn(tr('home.tutorial'), { cls: 'btn-mint btn-lg btn-block', icon: 'flag', iconSize: 28, onClick: () => go('missions') }),
         btn(tr('home.solo'), { cls: 'btn-pink btn-lg btn-block', icon: 'robot', iconSize: 28, onClick: () => go('solo') }),
         btn(tr('home.online'), { cls: 'btn-sky btn-lg btn-block', icon: 'user', iconSize: 28, onClick: () => go('lobby') }),
-        btn(tr('home.help'), { cls: 'btn-sun btn-lg btn-block', icon: 'help', iconSize: 28, onClick: () => go('help') }),
-        btn(tr('home.cast'), { cls: 'btn-grape btn-lg btn-block', icon: 'paw', iconSize: 28, onClick: () => go('cast') })),
+        h('div', { class: 'home-aux' },
+          btn(tr('home.tutorial'), { cls: 'btn-mint', icon: 'flag', iconSize: 24, onClick: () => go('missions') }),
+          btn(tr('home.help'), { cls: 'btn-sun', icon: 'help', iconSize: 24, onClick: () => go('help') }),
+          btn(tr('home.cast'), { cls: 'btn-grape', icon: 'paw', iconSize: 24, onClick: () => go('cast') }))),
       sline.length ? h('p', { class: 'home-foot' }, tr('home.record', { s: sline.join('　') })) : null
     ]);
   };
@@ -445,13 +446,14 @@
       const sideSeg = seg({ label: tr('settings.stick'), options: [{ v: 'left', label: tr('settings.left') }, { v: 'right', label: tr('settings.right') }], value: st.stickSide, onChange: v => { st.stickSide = v; save(); App.game && App.game.layout(); } });
       const scaleSeg = seg({ label: tr('settings.touchScale'), cls: 'small', options: [0.8, 0.9, 1, 1.1, 1.2, 1.3].map(v => ({ v, label: '×' + v })), value: st.touchScale, onChange: v => { st.touchScale = v; save(); App.game && App.game.layout(); } });
       const opacitySeg = seg({ label: tr('settings.touchOpacity'), cls: 'small', options: [0.3, 0.45, 0.6, 0.8].map(v => ({ v, label: Math.round(v * 100) + '%' })), value: st.touchOpacity, onChange: v => { st.touchOpacity = v; save(); App.game && App.game.layout(); } });
+      const gapSeg = seg({ label: tr('settings.touchGap'), cls: 'small', options: [{ v: -8, label: tr('settings.gapTight') }, { v: 0, label: tr('settings.gapNormal') }, { v: 12, label: tr('settings.gapWide') }, { v: 24, label: tr('settings.gapWider') }], value: st.touchGap, onChange: v => { st.touchGap = v; save(); App.game && App.game.layout(); } });
       const f = (label, ctl, hint) => h('div', { class: 'field' }, h('span', { class: 'label' }, label, hint ? h('span', { class: 'muted small' }, hint) : null), h('div', { class: 'ctl' }, ctl));
       const body = h('div', null,
         h('h3', { style: { margin: '4px 0' } }, tr('settings.sound')),
         f(tr('settings.bgm'), [bgmSw, bgmVol]), f(tr('settings.sfx'), [sfxSw, sfxVol]),
         h('h3', { style: { margin: '10px 0 4px' } }, tr('settings.controls')),
         f(tr('settings.touch'), touchSeg), f(tr('settings.stick'), sideSeg),
-        f(tr('settings.touchScale'), scaleSeg), f(tr('settings.touchOpacity'), opacitySeg),
+        f(tr('settings.touchScale'), scaleSeg), f(tr('settings.touchGap'), gapSeg), f(tr('settings.touchOpacity'), opacitySeg),
         navigator.vibrate ? f(tr('settings.vibrate'), vibSw) : null,
         f(tr('settings.calm'), calmSw), f(tr('settings.assist'), assistSw),
         lc ? f(lc.text('set'), chatSw, lc.text('setSub')) : null,

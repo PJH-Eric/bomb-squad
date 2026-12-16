@@ -351,6 +351,11 @@
   L('settings.left', '左手邊', 'Left');
   L('settings.touchScale', '操作鈕大小', 'Control size');
   L('settings.touchOpacity', '操作鈕透明度', 'Control opacity');
+  L('settings.touchGap', '操作鈕邊距', 'Control margin');
+  L('settings.gapTight', '窄', 'Tight');
+  L('settings.gapNormal', '標準', 'Normal');
+  L('settings.gapWide', '寬', 'Wide');
+  L('settings.gapWider', '更寬', 'Wider');
   L('settings.right', '右手邊', 'Right');
   L('settings.vibrate', '震動', 'Vibration');
   L('settings.calm', '減少動態', 'Reduce motion');
@@ -932,6 +937,11 @@
     "settings.left": "左手边",
     "settings.touchScale": "操作钮大小",
     "settings.touchOpacity": "操作钮透明度",
+    "settings.touchGap": "操作钮边距",
+    "settings.gapTight": "窄",
+    "settings.gapNormal": "标准",
+    "settings.gapWide": "宽",
+    "settings.gapWider": "更宽",
     "settings.right": "右手边",
     "settings.vibrate": "震动",
     "settings.calm": "减少动态",

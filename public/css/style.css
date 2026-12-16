@@ -841,3 +841,29 @@ html:lang(en) .home-support .support-label[lang="en"] { display: inline; }
 @media (max-width: 380px) {
   #lobby-home-link { padding-inline: 8px; font-size: .8rem; }
 }
+
+/* ---------- 首頁：單人與多人是主要入口，教學／怎麼玩／角色收成次要一列 ---------- */
+.home-aux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.home-aux .btn { flex-direction: column; gap: 2px; min-height: 56px; padding: .3em .35em; font-size: .88rem; line-height: 1.15; text-align: center; letter-spacing: .02em; box-shadow: 0 4px 0 #17122b; }
+.home-aux .btn-ico { display: inline-flex; }
+.home-aux .btn-label { overflow-wrap: anywhere; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .home-menu { gap: 8px; }
+  .home-aux .btn { min-height: 48px; padding: .15em .2em; font-size: .8rem; }
+  .home-aux .btn-ico svg { width: 20px; height: 20px; }
+}
+
+/* 操作鈕蓋到玩家所在格時淡出（仍可按），見 game.js dodgeControls */
+.touch.dodge .direction-key, .touch.dodge .bomb-btn { opacity: .22; }
+.touch.dodge .direction-key.on, .touch.dodge .bomb-btn.down { opacity: .4; }
+@media (max-height: 460px) and (orientation: landscape) {
+  /* 橫向：左邊插圖、右邊選單 */
+  .home { flex-wrap: wrap; align-content: center; align-items: center; column-gap: 20px; row-gap: 4px; padding-top: calc(56px + var(--safe-t)); }
+  .home > :first-child, .home > :last-child { margin: 0; }
+  .home .hero { flex: 1 1 240px; min-width: 0; }
+  .home .hero-cast { display: flex; margin-top: 4px; }
+  .home .hero-cast .avatar { width: 38px !important; height: 38px !important; }
+  .home .hero-bomb { width: 56px; height: 56px; }
+  .home .home-menu { flex: 1 1 240px; min-width: 0; width: auto; max-width: 400px; }
+  .home .home-foot { flex: 0 0 100%; }
+}

@@ -383,7 +383,7 @@
       const baseW = this.main.clientWidth - pad('paddingLeft') - pad('paddingRight');
       const baseH = this.main.clientHeight - pad('paddingTop') - pad('paddingBottom');
       if (baseW < 40 || baseH < 40) return;
-      const plan = TL.plan({ vw: root.innerWidth, vh: root.innerHeight, availW: baseW, availH: baseH, mapW: this.view.w, mapH: this.view.h, touch: showTouch, scale: this.settings.touchScale, player: this.slot != null, tile: root.Renderer.tileCss });
+      const plan = TL.plan({ vw: root.innerWidth, vh: root.innerHeight, availW: baseW, availH: baseH, mapW: this.view.w, mapH: this.view.h, touch: showTouch, scale: this.settings.touchScale, gap: this.settings.touchGap, player: this.slot != null, tile: root.Renderer.tileCss });
       const rs = this.root.style;
       rs.setProperty('--stick', plan.sizes.stick + 'px'); rs.setProperty('--knob', plan.sizes.knob + 'px'); rs.setProperty('--bomb', plan.sizes.bomb + 'px'); rs.setProperty('--edge', plan.edge + 'px');
       const op = Number(this.settings.touchOpacity);
@@ -414,7 +414,26 @@
         colorAssist: this.settings.colorAssist, reduceMotion: this.settings.reduceMotion
       });
       this.updateHud(now);
+      if (now - (this.dodgeAt || 0) > 0.12) { this.dodgeAt = now; this.dodgeControls(); }
       this.raf = requestAnimationFrame(tt => this.loop(tt));
+    }
+
+    /* 操作鈕疊在棋盤上時（手機橫放）：玩家所在格被方向鍵或炸彈鍵蓋到，就把操作鈕淡到幾乎透明（仍可按），走開再恢復 */
+    dodgeControls() {
+      const el = this.touchEl;
+      if (!el || el.hidden || !this.stick || !this.bombBtn) return;
+      const me = this.slot != null && this.view ? this.view.players.find(p => p.slot === this.slot) : null;
+      let hit = false;
+      if (me && me.alive && el.dataset.mode !== 'bottom') {
+        const cr = this.rend.canvas.getBoundingClientRect(), w = this.view.w || 1;
+        const t = cr.width / w, pos = this.kind === 'online' && this.pred ? this.pred : { x: me.rx != null ? me.rx : me.x, y: me.ry != null ? me.ry : me.y };
+        const px = cr.left + pos.x * t, py = cr.top + pos.y * t, r = t / 2 + 4;
+        for (const b of [this.stick, this.bombBtn]) {
+          const q = b.getBoundingClientRect();
+          if (px + r > q.left && px - r < q.right && py + r > q.top && py - r < q.bottom) { hit = true; break; }
+        }
+      }
+      if (hit !== !!this.dodging) { this.dodging = hit; el.classList.toggle('dodge', hit); }
     }
 
     stepSolo(dt) {

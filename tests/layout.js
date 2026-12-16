@@ -303,7 +303,7 @@ test('預設透明度平時約 45%、按住約 80%；邊距手機 20px、平板 
   assert.strictEqual(TouchLayout.SHRINK, undefined);
   const css = fs.readFileSync(path.join(__dirname, '../public/css/style.css'), 'utf8');
   assert(!/\.touch\.overlay/.test(css), 'CSS 不該再有 overlay 縮小的特例');
-  assert(Storage_defaults().touchOpacity === 0.45 && Storage_defaults().touchScale === 1, '設定預設值');
+  assert(Storage_defaults().touchOpacity === 0.45 && Storage_defaults().touchScale === 1 && Storage_defaults().touchGap === 0, '設定預設值');
 });
 function Storage_defaults() {
   const sandbox = { self: {}, localStorage: { getItem() { return null; }, setItem() {} } };
@@ -391,6 +391,15 @@ test('程式、說明裡不再有舊的大圖 17×15 尺寸，也沒有寫死的
     assert(!/17\s*[×x]\s*15/.test(text), path.basename(f) + ' 還有舊尺寸 17×15');
     assert(!/w <= 15/.test(text), path.basename(f) + ' 還有寫死的 w <= 15');
   }
+});
+test('操作鈕邊距可調：加在預設邊距上，超出範圍或非數字會被夾回', () => {
+  const v = { vw: 844, vh: 390, availW: 800, availH: 340 };
+  const e0 = planFor(v, 4, true).edge;
+  assert.strictEqual(e0, TouchLayout.EDGE['phone-l']);
+  assert.strictEqual(planFor(v, 4, true, { gap: 12 }).edge, e0 + 12);
+  assert.strictEqual(planFor(v, 4, true, { gap: -99 }).edge, e0 + TouchLayout.GAP_MIN);
+  assert.strictEqual(planFor(v, 4, true, { gap: 999 }).edge, e0 + TouchLayout.GAP_MAX);
+  assert.strictEqual(planFor(v, 4, true, { gap: 'x' }).edge, e0);
 });
 test('index.html 有載入 mappick.js 與共用路由，且本機腳本都存在', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
