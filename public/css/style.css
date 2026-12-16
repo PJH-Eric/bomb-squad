@@ -349,6 +349,14 @@ body.calm *, body.calm *::before, body.calm *::after { animation: none !importan
 .direction-key.r { grid-area: 2 / 3; }
 .direction-key.on { background: rgba(255, 224, 61, .8); color: #17122b; border-color: #fff5a1; opacity: var(--tc-op-down, .8); box-shadow: 0 0 14px rgba(255, 224, 61, .8); text-shadow: none; }
 .direction-key:focus-visible { outline: 3px solid #ffe03d; outline-offset: 3px; }
+/* 手機橫放：直徑 96px 的圓形可滑搖桿，放在棋盤左側空帶；四個方向鍵縮成底盤上的箭頭記號（仍可用鍵盤聚焦） */
+.joy-knob { display: none; }
+.stick.joy { min-width: 0; min-height: 0; gap: 0; border-radius: 50%; pointer-events: auto; touch-action: none; background: rgba(33, 24, 50, .62); box-shadow: inset 0 0 0 3px #fffdf3, 0 3px 0 #17122b; opacity: var(--tc-op-down, .8); transition: box-shadow .08s; }
+.stick.joy.active { box-shadow: inset 0 0 0 3px #fff5a1, 0 0 14px rgba(255, 224, 61, .8); }
+.stick.joy .direction-key { min-width: 0; min-height: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: .85; pointer-events: none; font-size: calc(var(--stick) * .17); }
+.stick.joy .direction-key.on { background: transparent; color: #ffe03d; box-shadow: none; text-shadow: 0 0 6px rgba(255, 224, 61, .9); }
+.stick.joy .joy-knob { display: block; position: absolute; left: 50%; top: 50%; width: var(--knob); height: var(--knob); margin: calc(var(--knob) / -2) 0 0 calc(var(--knob) / -2); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff5a1, #ffe03d 70%); box-shadow: 0 3px 0 #17122b; pointer-events: none; }
+.stick.joy.active .joy-knob { transition: none; }
 .bomb-btn.down { opacity: var(--tc-op-down, .8); }
 .bomb-btn { pointer-events: auto; touch-action: none; width: var(--bomb); height: var(--bomb); border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle at 35% 28%, #ffd0e4, var(--pink) 60%); box-shadow: 0 7px 0 var(--pink-d), 0 14px 22px rgba(60, 30, 100, .3), inset 0 3px 0 rgba(255, 255, 255, .5); opacity: var(--tc-op, .45); transition: opacity .12s; }
 .bomb-btn:active, .bomb-btn.down { transform: translateY(5px); box-shadow: 0 2px 0 var(--pink-d), 0 6px 10px rgba(60, 30, 100, .3); }

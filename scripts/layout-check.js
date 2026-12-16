@@ -110,7 +110,7 @@ for (const n of [2, 8]) {
       const inView = b => b.left >= -0.5 && b.top >= -0.5 && b.right <= d.vw + 0.5 && b.bottom <= d.vh + 0.5;
       ok(inView(d.stick) && inView(d.bomb), `${name}：搖桿與炸彈鈕都在畫面內`);
       if (name === 'phone-l') {
-        ok(d.plan.mode === 'overlay' && Math.abs(d.stick.w - Math.max(156, Math.min(172, Math.round(d.vh * 0.32)))) <= 1 && Math.abs(d.bomb.w - Math.max(86, Math.min(116, Math.round(d.vh * 0.23)))) <= 1,
+        ok(d.plan.mode === 'overlay' && Math.abs(d.stick.w - 96) <= 1 && Math.abs(d.bomb.w - Math.max(86, Math.min(116, Math.round(d.vh * 0.23)))) <= 1,
           `${name}：手機橫放固定 overlay，搖桿 ${Math.round(d.stick.w)}px、炸彈鈕 ${Math.round(d.bomb.w)}px（不縮小）`);
       } else if (name === 'tablet-l') {
         ok(d.plan.mode === 'bars' && d.stick.w >= 171 && d.bomb.w >= 115, `${name}：平板橫放搖桿 ${Math.round(d.stick.w)}px、炸彈鈕 ${Math.round(d.bomb.w)}px（模式 ${d.plan.mode}）`);

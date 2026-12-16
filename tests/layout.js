@@ -281,25 +281,27 @@ test('裝置分類：短邊 < 560 是手機，其餘是平板；橫放看寬 > �
 });
 test('橫放控制鈕大小依螢幕高度等比例：方向區 32%（156～172px）、炸彈鈕 23%（86～116px）；手機 844×390 約 156／90px，平板 1180×820 取上限 172／116px', () => {
   const ph = TouchLayout.sizes(844, 390), tb = TouchLayout.sizes(1180, 820);
-  assert.strictEqual(ph.stick, 156); assert.strictEqual(ph.bomb, Math.round(390 * 0.23));
-  assert(ph.stick >= 156 && ph.bomb >= 86 && ph.stick <= 172 && ph.bomb <= 116);
+  assert.strictEqual(ph.stick, 96, '手機橫放：直徑 96px 的可滑搖桿'); assert.strictEqual(ph.bomb, Math.round(390 * 0.23)); assert.strictEqual(ph.joy, true);
+  assert(ph.bomb >= 86 && ph.bomb <= 116);
   assert.strictEqual(tb.stick, 172); assert.strictEqual(tb.bomb, 116);
-  assert.strictEqual(TouchLayout.sizes(667, 375).stick, 156, '小手機方向鍵至少 48px，另留 6px 間距');
+  assert.strictEqual(TouchLayout.sizes(667, 375).stick, 96, '小手機搖桿同樣 96px');
   assert.strictEqual(TouchLayout.sizes(667, 375).bomb, 86, '小手機炸彈鈕取下限 86px');
+  assert.strictEqual(tb.joy, undefined, '平板仍是四個方向鍵');
   for (const s of [ph, tb]) assert(s.knob < s.stick * 0.6 && s.knob >= s.stick * 0.38, '搖桿球與底盤比例不對');
 });
 test('大小倍率保留縮放，方向區至少 156px，炸彈鈕仍可低於預設下限；不合法的倍率會夾回範圍', () => {
   const base = TouchLayout.sizes(1180, 820, 1);
   assert.strictEqual(TouchLayout.sizes(1180, 820, 1.3).stick, Math.round(172 * 1.3));
   assert(TouchLayout.sizes(1180, 820, 1.3).stick > TouchLayout.MAX_STICK && TouchLayout.sizes(1180, 820, 1.3).bomb > TouchLayout.MAX_BOMB, '放大後要能超出上限');
-  assert.strictEqual(TouchLayout.sizes(667, 375, 0.8).stick, 156, '縮小後方向鍵仍至少 48px');
+  assert.strictEqual(TouchLayout.sizes(667, 375, 0.8).stick, 96, '手機橫放搖桿縮小後仍維持 96px');
+  assert.strictEqual(TouchLayout.sizes(1180, 820, 0.8).stick, 156, '平板縮小後方向鍵仍至少 48px');
   assert.strictEqual(TouchLayout.sizes(1180, 820, 5).stick, TouchLayout.sizes(1180, 820, 1.3).stick);
   assert.strictEqual(TouchLayout.sizes(1180, 820, 0).stick, TouchLayout.sizes(1180, 820, 0.8).stick);
   assert.deepStrictEqual(TouchLayout.sizes(1180, 820, NaN), base); assert.deepStrictEqual(TouchLayout.sizes(1180, 820), base);
 });
-test('預設透明度平時約 45%、按住約 80%；邊距手機 20px、平板 32px；不再有 overlay 縮小（SHRINK）', () => {
+test('預設透明度平時約 45%、按住約 80%；邊距手機 10px、平板 32px；不再有 overlay 縮小（SHRINK）', () => {
   assert.strictEqual(TouchLayout.OPACITY_IDLE, 0.45); assert.strictEqual(TouchLayout.OPACITY_DOWN, 0.8);
-  assert.strictEqual(TouchLayout.EDGE['phone-l'], 20); assert.strictEqual(TouchLayout.EDGE['tablet-l'], 32); assert.strictEqual(TouchLayout.EDGE['tablet-p'], 32);
+  assert.strictEqual(TouchLayout.EDGE['phone-l'], 10); assert.strictEqual(TouchLayout.EDGE['tablet-l'], 32); assert.strictEqual(TouchLayout.EDGE['tablet-p'], 32);
   assert.strictEqual(TouchLayout.SHRINK, undefined);
   const css = fs.readFileSync(path.join(__dirname, '../public/css/style.css'), 'utf8');
   assert(!/\.touch\.overlay/.test(css), 'CSS 不該再有 overlay 縮小的特例');
@@ -324,13 +326,15 @@ test('手機直放：玩家看到「請橫向遊玩」遮罩（rotate），觀�
   }
   for (const name of ['手機橫放', '小手機橫放', '平板直放', '平板橫放']) assert.notStrictEqual(planFor(byName(name), 2, true).mode, 'rotate', name);
 });
-test('手機橫放：固定 overlay、格子與沒有控制鈕時一樣大（不縮格子、不留位置），控制鈕不縮小', () => {
+test('手機橫放：搖桿與炸彈鈕放在棋盤左右空帶，與可走格重疊為零；空帶不夠寬時只縮棋盤、不縮控制鈕', () => {
   for (const name of ['手機橫放', '小手機橫放']) for (const n of [2, 8]) {
     const v = byName(name), p = planFor(v, n, true), z = R.sizeFor(n);
-    assert.strictEqual(p.mode, 'overlay'); assert.strictEqual(p.gutter, 0); assert.strictEqual(p.bottom, 0);
-    assert.strictEqual(p.tile, Renderer.tileCss(v.availW, v.availH, z.w, z.h), 'overlay 不該縮小格子');
+    assert.strictEqual(p.mode, 'overlay'); assert.strictEqual(p.bottom, 0);
+    assert(p.tile <= Renderer.tileCss(v.availW, v.availH, z.w, z.h), '格子只會縮小不會放大');
     assert.deepStrictEqual(p.sizes, TouchLayout.sizes(v.vw, v.vh), '控制鈕只由高度比例與倍率決定，不再縮小');
-    assert.strictEqual(p.edge, 20);
+    assert.strictEqual(p.edge, 10);
+    const band = 8 + (v.availW - p.tile * z.w) / 2, need = Math.max(p.sizes.stick, p.sizes.bomb) + p.edge + TouchLayout.JOY_GAP;
+    assert(band >= need - 1e-6 || p.gutter >= v.availW / 4 - 1, name + '：左右空帶要放得下控制鈕（' + band + ' ≥ ' + need + '）');
   }
 });
 test('平板橫放：控制鈕放棋盤上下留白，最多蓋到最下方外牆圈、不蓋可玩格；格子至少保有 80%；邊距 32px', () => {

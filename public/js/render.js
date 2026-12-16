@@ -562,6 +562,14 @@
       /* 暱稱（倒數時自己頭上改放箭頭，避免上排出生點被畫面邊緣切掉） */
       if (o.names !== false && !(view.phase === 'countdown' && o.selfSlot != null && p.slot === o.selfSlot)) {
         const pname = Art.playerName(p);
+        if (T < 40) {
+          /* 小格子（手機橫放）：長暱稱換成玩家色環與短編號，完整名字在側欄「戰況」 */
+          const r = Math.max(8, T * 0.3), ny = cy - T * 0.62 - r, nx = Math.max(r + 2, Math.min(view.w * T - r - 2, cx));
+          ctx.fillStyle = 'rgba(40,24,70,0.82)'; ctx.beginPath(); ctx.arc(nx, ny, r, 0, 7); ctx.fill();
+          ctx.lineWidth = Math.max(2.5, r * 0.3); ctx.strokeStyle = color; ctx.stroke();
+          ctx.font = '900 ' + Math.round(r * 1.15) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff'; ctx.fillText(String(p.slot + 1), nx, ny + 1);
+        } else {
         const label = p.kind === 'ai' && p.level && root.AI ? pname + '·' + root.AI.LEVELS[p.level].name : pname;
         const fs = Math.max(12, Math.round(T * 0.33));      /* 角色頭上的名字（原本 0.26 倍格子，稍微加大） */
         ctx.font = '800 ' + fs + 'px "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
@@ -579,6 +587,7 @@
         if (shape) { shapePath(ctx, shape, dotX, dotY, fs * 0.38); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.stroke(); }
         else { ctx.beginPath(); ctx.arc(dotX, dotY, fs * 0.28, 0, 7); ctx.fill(); }
         ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(label, bx + padX + extra - fs * 0.05, by + bh / 2 + 1);
+        }
       }
     }
   }

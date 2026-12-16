@@ -236,6 +236,8 @@
   L('game.direction.R', '向右', 'Move right');
   L('game.stick', '移動方向鍵', 'Move direction buttons');
   L('game.rotate', '請橫向遊玩', 'Please rotate to landscape');
+  L('game.rotate.solo', '遊戲已暫停，請橫向遊玩繼續', 'Game paused. Rotate to landscape to continue');
+  L('game.rotate.online', '對戰進行中，請橫向遊玩', 'Match in progress. Rotate to landscape');
   L('home.tutorial', '新手教學', 'Tutorial');
   L('home.tutorialDesc', '7 個小關卡，一步步學會玩', '7 short missions that teach you step by step');
   L('mission.title', '新手教學', 'Tutorial');
@@ -826,6 +828,8 @@
     "game.direction.R": "向右",
     "game.stick": "移动方向键",
     "game.rotate": "请横向游玩",
+    "game.rotate.solo": "游戏已暂停，请横向游玩继续",
+    "game.rotate.online": "对战进行中，请横向游玩",
     "home.tutorial": "新手教学",
     "home.tutorialDesc": "7 个小关卡，一步步学会玩",
     "mission.title": "新手教学",

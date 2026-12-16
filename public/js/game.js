@@ -146,7 +146,7 @@
       this.touchEl = null;
       if (this.slot != null) this.buildTouch();
       /* 手機直放：擋住畫面請玩家轉橫（觀戰者不擋）；玩家照常在場上，轉橫後立刻可以操作 */
-      this.rotateEl = h('div', { class: 'rotate-mask', role: 'alert', hidden: true }, h('span', { class: 'rotate-ico', html: Art.icon('rotate', 56) }), h('p', null, tr('game.rotate')));
+      this.rotateEl = h('div', { class: 'rotate-mask', role: 'alert', hidden: true }, h('span', { class: 'rotate-ico', html: Art.icon('rotate', 56) }), h('p', null, tr(this.kind === 'solo' ? 'game.rotate.solo' : 'game.rotate.online')));
       this.root = h('div', { class: 'game' }, this.side, this.main, this.rotateEl);
       /* 滑鼠／觸控點完按鈕就放掉焦點：不然暫停→繼續後焦點回到暫停鈕，按空白鍵會再開一次選單而不是放炸彈（鍵盤 Tab 過去的照常可按） */
       this.root.addEventListener('pointerup', e => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });
@@ -204,7 +204,7 @@
       this.side.setAttribute('aria-label', tr('game.sideAria'));
       this.toggle.setAttribute('aria-label', tr('game.openSide')); this.toggle.setAttribute('title', tr('game.sideTitle'));
       if (this.pingEl) this.pingEl.setAttribute('aria-label', tr('game.ping'));
-      this.rotateEl.querySelector('p').textContent = tr('game.rotate');
+      this.rotateEl.querySelector('p').textContent = tr(this.kind === 'solo' ? 'game.rotate.solo' : 'game.rotate.online');
       if (this.mission) this.paintMission(this.lastMission || null);
       if (this.stick) this.stick.setAttribute('aria-label', tr('game.stick'));
       for (const [dir, button] of Object.entries(this.directionButtons || {})) button.setAttribute('aria-label', tr('game.direction.' + dir));
@@ -229,6 +229,8 @@
           this.directionButtons[dir] = button;
           return button;
         }));
+      this.knobEl = h('i', { class: 'joy-knob', 'aria-hidden': 'true' });
+      this.stick.appendChild(this.knobEl);
       this.bombBtn = h('button', { type: 'button', class: 'bomb-btn', 'aria-label': tr('game.bomb') },
         h('img', { alt: '', src: Art.svgUrl(Art.bombSVG()) }));
       this.touchEl = h('div', { class: 'touch' + (st.stickSide === 'right' ? ' flip' : ''), 'aria-hidden': 'false' }, this.stick, this.bombBtn);
@@ -271,6 +273,40 @@
         button.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); releaseKey(); } });
         button.addEventListener('blur', releaseKey);
       }
+      /* 手機橫放的圓形搖桿：手指在底盤上按下後可直接滑動換方向（斜推時帶出第二方向），放開或取消就停；四個方向鍵仍保留給鍵盤與讀屏 */
+      const stickEl = this.stick;
+      let joyId = null;
+      const joyMove = e => {
+        const r = stickEl.getBoundingClientRect(), R0 = r.width / 2;
+        let dx = e.clientX - (r.left + R0), dy = e.clientY - (r.top + R0);
+        const len = Math.hypot(dx, dy), lim = R0 * 0.55;
+        if (len > lim) { dx = dx / len * lim; dy = dy / len * lim; }
+        this.knobEl.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+        const dz = R0 * 0.22, ax = Math.abs(e.clientX - (r.left + R0)), ay = Math.abs(e.clientY - (r.top + R0));
+        held.delete('joy'); held.delete('joy2');
+        if (Math.max(ax, ay) >= dz) {
+          const rx = e.clientX - (r.left + R0), ry = e.clientY - (r.top + R0);
+          const hd = rx < 0 ? 'L' : 'R', vd = ry < 0 ? 'U' : 'D';
+          const major = ax >= ay ? hd : vd, minor = ax >= ay ? vd : hd, minAbs = ax >= ay ? ay : ax;
+          if (minAbs >= dz * 1.1 && minAbs >= Math.max(ax, ay) * 0.45) held.set('joy2', minor);
+          held.set('joy', major);
+        }
+        paintDirections();
+      };
+      const joyEnd = e => {
+        if (e.pointerId !== joyId) return;
+        joyId = null; held.delete('joy'); held.delete('joy2'); this.knobEl.style.transform = ''; stickEl.classList.remove('active'); paintDirections();
+      };
+      stickEl.addEventListener('pointerdown', e => {
+        if (!stickEl.classList.contains('joy')) return;
+        e.preventDefault();
+        if (UI_open() || joyId !== null) return;
+        joyId = e.pointerId; stickEl.classList.add('active');
+        try { stickEl.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+        joyMove(e);
+      });
+      stickEl.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stickEl.addEventListener(ev, joyEnd);
       this.bombBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         if (bombId !== null) return;
@@ -283,7 +319,7 @@
       this.bombBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.pressBomb(); } });
       /* 切到別的 App、頁面隱藏、失去焦點：完整重置（方向、記錄的手指、方向鍵外觀、炸彈鍵），不會殘留往一個方向跑 */
       this.resetTouch = () => {
-        held.clear(); bombId = null;
+        held.clear(); bombId = null; joyId = null; this.knobEl.style.transform = ''; stickEl.classList.remove('active');
         this.bombBtn.classList.remove('down'); paintDirections();
       };
     }
@@ -383,7 +419,7 @@
       const baseW = this.main.clientWidth - pad('paddingLeft') - pad('paddingRight');
       const baseH = this.main.clientHeight - pad('paddingTop') - pad('paddingBottom');
       if (baseW < 40 || baseH < 40) return;
-      const plan = TL.plan({ vw: root.innerWidth, vh: root.innerHeight, availW: baseW, availH: baseH, mapW: this.view.w, mapH: this.view.h, touch: showTouch, scale: this.settings.touchScale, gap: this.settings.touchGap, player: this.slot != null, tile: root.Renderer.tileCss });
+      const plan = TL.plan({ vw: root.innerWidth, vh: root.innerHeight, availW: baseW, availH: baseH, mapW: this.view.w, mapH: this.view.h, touch: showTouch, scale: this.settings.touchScale, gap: this.settings.touchGap, padSide: pad('paddingLeft'), player: this.slot != null, tile: root.Renderer.tileCss });
       const rs = this.root.style;
       rs.setProperty('--stick', plan.sizes.stick + 'px'); rs.setProperty('--knob', plan.sizes.knob + 'px'); rs.setProperty('--bomb', plan.sizes.bomb + 'px'); rs.setProperty('--edge', plan.edge + 'px');
       const op = Number(this.settings.touchOpacity);
@@ -395,6 +431,9 @@
         this.touchEl.dataset.mode = plan.mode;
       }
       this.rotateEl.hidden = plan.mode !== 'rotate';
+      if (this.stick) this.stick.classList.toggle('joy', !!plan.sizes.joy && plan.mode === 'overlay');
+      this.rotated = plan.mode === 'rotate';
+      if (this.rotated && this.kind === 'solo' && this.keys) this.keys = [];
       this.touchPlan = plan;
       const availW = baseW - 2 * plan.gutter, availH = baseH - plan.bottom;
       if (availW < 40 || availH < 40) return;
@@ -440,6 +479,7 @@
       const s = this.state;
       if (root.UI.modalOpen()) return;                 /* 開著彈窗（設定、選單）就暫停 */
       if (this.missionEnd) return;                     /* 教學關已經過關或失敗：畫面停住，等結果彈窗 */
+      if (this.rotated) return;                        /* 手機直放遮罩顯示中：單機暫停，轉橫向後繼續 */
       const me = this.slot != null ? s.players.find(p => p.slot === this.slot) : null;
       const dead = me && !me.alive && s.phase === 'play';
       this.acc += dt * (this.ff && dead ? 3 : 1);
