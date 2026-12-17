@@ -15,10 +15,12 @@
   const LEVELS = {
     /* interval 決策間隔（秒，越大反應越慢）、hunt 追人機率、chase 追人最遠格數、react 發現危險時每次決策會逃的機率、notice 發現危險後要多久才反應得過來（秒）、
        wander 發呆亂走機率、sloppy 放了炸彈卻沒先確認退路的機率。
-       （margin 走位安全餘裕：校準顯示留越多反而越保守越弱，所以所有等級都用預設 0.1，不列入強度權重） */
+       （margin 走位安全餘裕：校準顯示留越多反而越保守越弱，所以所有等級都用預設 0.1，不列入強度權重）
+       簡單與普通的 react 刻意拉高到 0.8：原本看到危險常常不逃，單挑時簡單有 75%、普通有 37% 是自己炸死；調整後降到 21%、11%。
+       簡單同時放慢決策、少追人、少放炸彈、少撿道具，強度值才不會跟著大幅上升 */
     toddler: { name: '幼幼班', interval: 0.64, bombProb: 0.3, hunt: 0.04, chase: 2, chain: false, react: 0.41, notice: 0.3, itemRange: 4, itemProb: 0.31, wander: 0.47, sloppy: 0.41, curseOk: true },
-    easy:    { name: '簡單', interval: 0.57, bombProb: 0.52, hunt: 0.2, chase: 5, chain: false, react: 0.55, notice: 0.26, itemRange: 5, itemProb: 0.42, wander: 0.32, sloppy: 0.26, curseOk: true },
-    normal:  { name: '普通', interval: 0.41, bombProb: 0.7, hunt: 0.33, chase: 6, chain: true, react: 0.65, notice: 0.52, itemRange: 7, itemProb: 0.71, wander: 0.2, sloppy: 0.14, curseOk: false, precise: true },
+    easy:    { name: '簡單', interval: 0.64, bombProb: 0.42, hunt: 0.1, chase: 5, chain: false, react: 0.8, notice: 0.26, itemRange: 5, itemProb: 0.3, wander: 0.32, sloppy: 0.26, curseOk: true },
+    normal:  { name: '普通', interval: 0.41, bombProb: 0.7, hunt: 0.33, chase: 6, chain: true, react: 0.8, notice: 0.52, itemRange: 7, itemProb: 0.71, wander: 0.2, sloppy: 0.03, curseOk: false, precise: true },
     hard:    { name: '困難', interval: 0.23, bombProb: 0.9, hunt: 0.88, chase: 14, chain: true, react: 0.73, notice: 0.31, itemRange: 17, itemProb: 0.77, wander: 0.12, sloppy: 0.12, curseOk: false, trap: true, precise: true },
     /* 神話：逃得最準、追人與撿道具距離最遠、幾乎不發呆與失誤。決策間隔訂在 0.2 秒：新的下半身判定下，決策比這更頻繁（0.11～0.17 秒）會讓走位不停改方向、位置偏離格子中心，
        反而更常被炸（實測被炸率 81% → 59%），所以不再靠「決策更快」變強，改把其他能力拉到接近滿，強度約 92 */
@@ -48,9 +50,9 @@
     chain:     { w: 1, worst: 0, best: 1, label: '會算連鎖爆炸', flag: true }
   };
   const POWER_TOTAL = Object.keys(POWER_WEIGHTS).reduce((a, k) => a + POWER_WEIGHTS[k].w, 0);
-  /* 各等級的目標強度（33、45、58、75、92：級距 12、13、17、17，越高級略微拉開）；改這張表就能整體調整難度的級距。
+  /* 各等級的目標強度（30、44、58、73、92：級距 14、14、15、19，越高級略微拉開）；改這張表就能整體調整難度的級距。
      半身機制改成 40%（更容易被火波及）後，整體再加了 3 點，讓電腦稍微聰明一點 */
-  const LEVEL_POWER = { toddler: 30, easy: 42, normal: 53, hard: 73, myth: 92 };
+  const LEVEL_POWER = { toddler: 30, easy: 44, normal: 58, hard: 73, myth: 92 };
   const POWER_DEFAULT = { notice: 0 };
 
   function paramValue(cfg, k) {
